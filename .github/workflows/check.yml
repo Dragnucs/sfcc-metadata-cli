@@ -3,6 +3,8 @@ name: Check
 on:
   push:
   pull_request:
+  release:
+    types: [published]
 
 jobs:
   check:
@@ -50,3 +52,21 @@ jobs:
 
       - name: Run npm audit
         run: npm audit --audit-level=high
+
+  publish:
+    runs-on: ubuntu-latest
+    container: node:24-slim
+    needs: [check, test, audit]
+    if: github.event_name == 'release'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

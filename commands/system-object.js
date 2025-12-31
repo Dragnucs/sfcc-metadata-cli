@@ -3,15 +3,15 @@
  * Creates system object custom attribute definitions in migrations
  */
 
-const path = require('path');
-const fs = require('fs');
+const path = require('node:path');
+const fs = require('node:fs');
 const inquirer = require('inquirer');
 const chalk = require('chalk');
 const {
     listMigrations,
     getLatestMigration,
     ensureDir,
-    writeFile
+    writeFile,
 } = require('../lib/utils');
 const { generateSystemObjectExtension } = require('../lib/templates');
 const { mergeSystemObjectExtension } = require('../lib/merge');
@@ -29,7 +29,7 @@ const ATTRIBUTE_TYPES = [
     { name: 'Enum (Integer)', value: 'enum-of-int' },
     { name: 'Set of Strings', value: 'set-of-string' },
     { name: 'Image', value: 'image' },
-    { name: 'Password', value: 'password' }
+    { name: 'Password', value: 'password' },
 ];
 
 // Common SFCC system objects
@@ -57,7 +57,7 @@ const SYSTEM_OBJECTS = [
     { name: 'SitePreferences', value: 'SitePreferences' },
     { name: 'OrganizationPreferences', value: 'OrganizationPreferences' },
     new inquirer.Separator(),
-    { name: '+ Enter custom object type', value: '__custom__' }
+    { name: '+ Enter custom object type', value: '__custom__' },
 ];
 
 module.exports = {
@@ -69,44 +69,56 @@ module.exports = {
             .option('migration', {
                 alias: 'm',
                 type: 'string',
-                description: 'Target migration folder (uses latest if not specified)'
+                description:
+                    'Target migration folder (uses latest if not specified)',
             })
             .option('object-type', {
                 alias: 'o',
                 type: 'string',
-                description: 'System object type ID (e.g., Order, Product)'
+                description: 'System object type ID (e.g., Order, Product)',
             })
             .option('attribute-id', {
                 alias: 'a',
                 type: 'string',
-                description: 'Attribute ID'
+                description: 'Attribute ID',
             })
             .option('display-name', {
                 type: 'string',
-                description: 'Display name for the attribute'
+                description: 'Display name for the attribute',
             })
             .option('description', {
                 alias: 'd',
                 type: 'string',
-                description: 'Description for the attribute'
+                description: 'Description for the attribute',
             })
             .option('type', {
                 alias: 't',
                 type: 'string',
-                choices: ['string', 'text', 'html', 'int', 'double', 'boolean', 'date', 'datetime', 'enum-of-string', 'set-of-string'],
+                choices: [
+                    'string',
+                    'text',
+                    'html',
+                    'int',
+                    'double',
+                    'boolean',
+                    'date',
+                    'datetime',
+                    'enum-of-string',
+                    'set-of-string',
+                ],
                 default: 'string',
-                description: 'Attribute type'
+                description: 'Attribute type',
             })
             .option('group', {
                 alias: 'g',
                 type: 'string',
-                description: 'Attribute group ID'
+                description: 'Attribute group ID',
             })
             .option('interactive', {
                 alias: 'i',
                 type: 'boolean',
                 default: true,
-                description: 'Interactive mode with prompts'
+                description: 'Interactive mode with prompts',
             });
     },
     handler: async (argv) => {
@@ -116,7 +128,11 @@ module.exports = {
             const existingMigrations = listMigrations(migrationsDir);
 
             if (existingMigrations.length === 0) {
-                console.log(chalk.yellow('\nNo migrations found. Creating a new migration first...'));
+                console.log(
+                    chalk.yellow(
+                        '\nNo migrations found. Creating a new migration first...',
+                    ),
+                );
                 const createCmd = require('./create-migration');
                 await createCmd.handler({ ...argv, interactive: true });
                 return;
@@ -129,10 +145,11 @@ module.exports = {
                 description: argv.description,
                 type: argv.type,
                 groupId: argv.group,
-                existingGroupAttributes: []
+                existingGroupAttributes: [],
             };
 
-            let targetMigration = argv.migration || getLatestMigration(migrationsDir);
+            let targetMigration =
+                argv.migration || getLatestMigration(migrationsDir);
 
             if (argv.interactive) {
                 console.log(chalk.cyan('\n=== System Object Extension ===\n'));
@@ -146,10 +163,13 @@ module.exports = {
                         choices: [
                             ...existingMigrations.slice(-10).reverse(),
                             new inquirer.Separator(),
-                            { name: '+ Create new migration', value: '__new__' }
+                            {
+                                name: '+ Create new migration',
+                                value: '__new__',
+                            },
                         ],
-                        default: targetMigration
-                    }
+                        default: targetMigration,
+                    },
                 ]);
 
                 if (migrationAnswer.migration === '__new__') {
@@ -170,18 +190,23 @@ module.exports = {
                         name: 'objectTypeId',
                         message: 'Select system object type:',
                         choices: SYSTEM_OBJECTS,
-                        when: !config.objectTypeId
+                        when: !config.objectTypeId,
                     },
                     {
                         type: 'input',
                         name: 'customObjectType',
                         message: 'Enter object type ID:',
-                        when: (answers) => answers.objectTypeId === '__custom__',
-                        validate: (input) => input ? true : 'Object type ID is required'
-                    }
+                        when: (answers) =>
+                            answers.objectTypeId === '__custom__',
+                        validate: (input) =>
+                            input ? true : 'Object type ID is required',
+                    },
                 ]);
 
-                config.objectTypeId = objectAnswer.customObjectType || objectAnswer.objectTypeId || config.objectTypeId;
+                config.objectTypeId =
+                    objectAnswer.customObjectType ||
+                    objectAnswer.objectTypeId ||
+                    config.objectTypeId;
 
                 // Basic info
                 const basicInfo = await inquirer.prompt([
@@ -196,72 +221,89 @@ module.exports = {
                             }
                             return true;
                         },
-                        when: !config.attributeId
+                        when: !config.attributeId,
                     },
                     {
                         type: 'input',
                         name: 'displayName',
                         message: 'Display name:',
                         default: (answers) => {
-                            const id = answers.attributeId || config.attributeId;
-                            return id.replace(/_/g, ' ')
-                                .replace(/([A-Z])/g, ' $1').trim()
-                                .split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                            const id =
+                                answers.attributeId || config.attributeId;
+                            return id
+                                .replace(/_/g, ' ')
+                                .replace(/([A-Z])/g, ' $1')
+                                .trim()
+                                .split(' ')
+                                .map(
+                                    (w) =>
+                                        w.charAt(0).toUpperCase() + w.slice(1),
+                                )
+                                .join(' ');
                         },
-                        when: !config.displayName
+                        when: !config.displayName,
                     },
                     {
                         type: 'input',
                         name: 'description',
                         message: 'Description (optional):',
-                        when: !config.description
+                        when: !config.description,
                     },
                     {
                         type: 'list',
                         name: 'type',
                         message: 'Attribute type:',
                         choices: ATTRIBUTE_TYPES,
-                        default: config.type || 'string'
+                        default: config.type || 'string',
                     },
                     {
                         type: 'confirm',
                         name: 'localizable',
                         message: 'Is localizable?',
-                        default: false
+                        default: false,
                     },
                     {
                         type: 'confirm',
                         name: 'mandatory',
                         message: 'Is mandatory?',
-                        default: false
-                    }
+                        default: false,
+                    },
                 ]);
 
                 config = { ...config, ...basicInfo };
 
                 // Type-specific prompts
-                if (config.type === 'enum-of-string' || config.type === 'enum-of-int') {
+                if (
+                    config.type === 'enum-of-string' ||
+                    config.type === 'enum-of-int'
+                ) {
                     const enumConfig = await inquirer.prompt([
                         {
                             type: 'confirm',
                             name: 'multiSelect',
                             message: 'Allow multiple selections?',
-                            default: false
+                            default: false,
                         },
                         {
                             type: 'input',
                             name: 'enumValues',
-                            message: 'Enum values (comma-separated, format: value:display or just value):',
+                            message:
+                                'Enum values (comma-separated, format: value:display or just value):',
                             filter: (input) => {
-                                return input.split(',').map(v => {
-                                    const parts = v.trim().split(':');
-                                    return {
-                                        value: parts[0].trim(),
-                                        display: parts[1] ? parts[1].trim() : parts[0].trim()
-                                    };
-                                }).filter(v => v.value);
-                            }
-                        }
+                                return input
+                                    .split(',')
+                                    .map((v) => {
+                                        const parts = v.trim().split(':');
+                                        return {
+                                            value: parts[0].trim(),
+                                            display: parts[1]
+                                                ? parts[1].trim()
+                                                : parts[0].trim(),
+                                        };
+                                    })
+                                    .filter((v) => v.value);
+                            },
+                        },
                     ]);
                     config.multiSelect = enumConfig.multiSelect;
                     config.enumValues = enumConfig.enumValues;
@@ -273,12 +315,15 @@ module.exports = {
                         type: config.type === 'boolean' ? 'list' : 'input',
                         name: 'defaultValue',
                         message: 'Default value:',
-                        choices: config.type === 'boolean' ? [
-                            { name: 'None', value: null },
-                            { name: 'True', value: 'true' },
-                            { name: 'False', value: 'false' }
-                        ] : undefined
-                    }
+                        choices:
+                            config.type === 'boolean'
+                                ? [
+                                      { name: 'None', value: null },
+                                      { name: 'True', value: 'true' },
+                                      { name: 'False', value: 'false' },
+                                  ]
+                                : undefined,
+                    },
                 ]);
 
                 config.defaultValue = defaultPrompt.defaultValue || null;
@@ -287,16 +332,24 @@ module.exports = {
                 const objectGroups = existingGroups[config.objectTypeId] || {};
                 const existingObjectGroupIds = Object.keys(objectGroups);
                 const groupChoices = [
-                    { name: `${config.objectTypeId}_Custom`, value: `${config.objectTypeId}_Custom` },
-                    ...existingObjectGroupIds.map(g => ({ name: g, value: g })),
+                    {
+                        name: `${config.objectTypeId}_Custom`,
+                        value: `${config.objectTypeId}_Custom`,
+                    },
+                    ...existingObjectGroupIds.map((g) => ({
+                        name: g,
+                        value: g,
+                    })),
                     new inquirer.Separator(),
-                    { name: '+ Create new group', value: '__new__' }
+                    { name: '+ Create new group', value: '__new__' },
                 ];
 
                 // Remove duplicates
-                const uniqueChoices = groupChoices.filter((choice, index, self) =>
-                    choice.type === 'separator' ||
-                    index === self.findIndex(c => c.value === choice.value)
+                const uniqueChoices = groupChoices.filter(
+                    (choice, index, self) =>
+                        choice.type === 'separator' ||
+                        index ===
+                            self.findIndex((c) => c.value === choice.value),
                 );
 
                 const groupAnswer = await inquirer.prompt([
@@ -305,22 +358,23 @@ module.exports = {
                         name: 'groupId',
                         message: 'Select attribute group:',
                         choices: uniqueChoices,
-                        default: `${config.objectTypeId}_Custom`
+                        default: `${config.objectTypeId}_Custom`,
                     },
                     {
                         type: 'input',
                         name: 'newGroupId',
                         message: 'New group ID:',
                         when: (answers) => answers.groupId === '__new__',
-                        validate: (input) => input ? true : 'Group ID is required'
+                        validate: (input) =>
+                            input ? true : 'Group ID is required',
                     },
                     {
                         type: 'input',
                         name: 'newGroupDisplayName',
                         message: 'New group display name:',
                         when: (answers) => answers.groupId === '__new__',
-                        default: (answers) => answers.newGroupId
-                    }
+                        default: (answers) => answers.newGroupId,
+                    },
                 ]);
 
                 if (groupAnswer.groupId === '__new__') {
@@ -330,7 +384,8 @@ module.exports = {
                 } else {
                     config.groupId = groupAnswer.groupId;
                     config.groupDisplayName = groupAnswer.groupId;
-                    config.existingGroupAttributes = objectGroups[groupAnswer.groupId] || [];
+                    config.existingGroupAttributes =
+                        objectGroups[groupAnswer.groupId] || [];
                 }
             }
 
@@ -339,13 +394,20 @@ module.exports = {
 
             // Write to file
             const metaPath = path.join(migrationsDir, targetMigration, 'meta');
-            const filePath = path.join(metaPath, 'system-objecttype-extensions.xml');
+            const filePath = path.join(
+                metaPath,
+                'system-objecttype-extensions.xml',
+            );
 
             ensureDir(metaPath);
 
             // Check if file exists
             if (fs.existsSync(filePath)) {
-                console.log(chalk.yellow(`\nNote: ${chalk.bold('system-objecttype-extensions.xml')} already exists.`));
+                console.log(
+                    chalk.yellow(
+                        `\nNote: ${chalk.bold('system-objecttype-extensions.xml')} already exists.`,
+                    ),
+                );
 
                 const { action } = await inquirer.prompt([
                     {
@@ -353,13 +415,19 @@ module.exports = {
                         name: 'action',
                         message: 'What would you like to do?',
                         choices: [
-                            { name: 'Merge into existing file', value: 'merge' },
-                            { name: 'Show generated XML (copy manually)', value: 'show' },
+                            {
+                                name: 'Merge into existing file',
+                                value: 'merge',
+                            },
+                            {
+                                name: 'Show generated XML (copy manually)',
+                                value: 'show',
+                            },
                             { name: 'Overwrite file', value: 'overwrite' },
-                            { name: 'Cancel', value: 'cancel' }
+                            { name: 'Cancel', value: 'cancel' },
                         ],
-                        default: 'merge'
-                    }
+                        default: 'merge',
+                    },
                 ]);
 
                 if (action === 'cancel') {
@@ -391,17 +459,33 @@ module.exports = {
                         groupDisplayName: config.groupDisplayName,
                         enumValues: config.enumValues,
                         multiSelect: config.multiSelect,
-                        minLength: config.minLength || 0
+                        minLength: config.minLength || 0,
                     });
                     writeFile(filePath, result.xml);
-                    console.log(chalk.green(`\n✓ Merged ${config.objectTypeId} extension: ${config.attributeId}`));
+                    console.log(
+                        chalk.green(
+                            `\n✓ Merged ${config.objectTypeId} extension: ${config.attributeId}`,
+                        ),
+                    );
                     console.log(chalk.cyan(`  File: ${filePath}`));
                     console.log(chalk.gray(`  Group: ${config.groupId}`));
 
                     if (result.groupExisted) {
-                        console.log(chalk.yellow(`\n⚠ Warning: Group "${config.groupId}" already existed in this file.`));
-                        console.log(chalk.yellow(`  Review the group-definitions to ensure all attributes are listed.`));
-                        console.log(chalk.gray(`  The merge only adds the new attribute reference, existing ones are preserved.`));
+                        console.log(
+                            chalk.yellow(
+                                `\n⚠ Warning: Group "${config.groupId}" already existed in this file.`,
+                            ),
+                        );
+                        console.log(
+                            chalk.yellow(
+                                '  Review the group-definitions to ensure all attributes are listed.',
+                            ),
+                        );
+                        console.log(
+                            chalk.gray(
+                                '  The merge only adds the new attribute reference, existing ones are preserved.',
+                            ),
+                        );
                     }
                     return;
                 }
@@ -409,15 +493,18 @@ module.exports = {
 
             writeFile(filePath, xml);
 
-            console.log(chalk.green(`\n✓ Created ${config.objectTypeId} extension: ${config.attributeId}`));
+            console.log(
+                chalk.green(
+                    `\n✓ Created ${config.objectTypeId} extension: ${config.attributeId}`,
+                ),
+            );
             console.log(chalk.cyan(`  File: ${filePath}`));
             console.log(chalk.gray(`  Group: ${config.groupId}`));
-
         } catch (error) {
             console.error(chalk.red(`\nError: ${error.message}`));
             process.exit(1);
         }
-    }
+    },
 };
 
 /**
@@ -430,12 +517,19 @@ async function parseExistingGroups(migrationsDir) {
     const migrations = fs.readdirSync(migrationsDir);
 
     for (const migration of migrations) {
-        const filePath = path.join(migrationsDir, migration, 'meta', 'system-objecttype-extensions.xml');
+        const filePath = path.join(
+            migrationsDir,
+            migration,
+            'meta',
+            'system-objecttype-extensions.xml',
+        );
         if (fs.existsSync(filePath)) {
             const content = fs.readFileSync(filePath, 'utf8');
 
             // Extract type extensions
-            const typeMatches = content.matchAll(/<type-extension type-id="([^"]+)">([\s\S]*?)<\/type-extension>/g);
+            const typeMatches = content.matchAll(
+                /<type-extension type-id="([^"]+)">([\s\S]*?)<\/type-extension>/g,
+            );
             for (const typeMatch of typeMatches) {
                 const typeId = typeMatch[1];
                 const typeContent = typeMatch[2];
@@ -445,7 +539,9 @@ async function parseExistingGroups(migrationsDir) {
                 }
 
                 // Extract group definitions
-                const groupMatches = typeContent.matchAll(/<attribute-group group-id="([^"]+)">([\s\S]*?)<\/attribute-group>/g);
+                const groupMatches = typeContent.matchAll(
+                    /<attribute-group group-id="([^"]+)">([\s\S]*?)<\/attribute-group>/g,
+                );
                 for (const groupMatch of groupMatches) {
                     const groupId = groupMatch[1];
                     const groupContent = groupMatch[2];
@@ -455,9 +551,15 @@ async function parseExistingGroups(migrationsDir) {
                     }
 
                     // Extract attribute IDs
-                    const attrMatches = groupContent.matchAll(/<attribute attribute-id="([^"]+)"\/>/g);
+                    const attrMatches = groupContent.matchAll(
+                        /<attribute attribute-id="([^"]+)"\/>/g,
+                    );
                     for (const attrMatch of attrMatches) {
-                        if (!objectGroups[typeId][groupId].includes(attrMatch[1])) {
+                        if (
+                            !objectGroups[typeId][groupId].includes(
+                                attrMatch[1],
+                            )
+                        ) {
                             objectGroups[typeId][groupId].push(attrMatch[1]);
                         }
                     }

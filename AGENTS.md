@@ -70,3 +70,13 @@ This is a CLI tool for creating SFCC (Salesforce Commerce Cloud) B2C migrations.
 - Escape XML special characters with `escapeXml()`
 - Generate well-formatted, indented XML
 - Keep XML templates readable with multi-line template literals
+
+## Before Finishing
+
+Always run the linter before committing or finishing work:
+
+```bash
+npm run check
+```
+
+Ensure there are no errors. Use `npm run check:write` to auto-fix issues when possible.

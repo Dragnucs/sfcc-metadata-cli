@@ -24,7 +24,7 @@ yargs(hideBin(process.argv))
         alias: 'm',
         type: 'string',
         description: 'Path to migrations directory',
-        default: './migrations'
+        default: './migrations',
     })
     .help()
     .alias('h', 'help')

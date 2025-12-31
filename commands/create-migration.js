@@ -4,7 +4,7 @@
  * Format: YYYYMMDD_HHMMSS or YYYYMMDD_HHMMSS_description
  */
 
-const path = require('path');
+const path = require('node:path');
 const inquirer = require('inquirer');
 const chalk = require('chalk');
 const {
@@ -12,7 +12,7 @@ const {
     generateShortMigrationName,
     listMigrations,
     ensureDir,
-    getLatestMigration
+    getLatestMigration,
 } = require('../lib/utils');
 
 module.exports = {
@@ -22,25 +22,27 @@ module.exports = {
     builder: (yargs) => {
         return yargs
             .positional('description', {
-                describe: 'Short description for the migration (e.g., "add_order_fields")',
-                type: 'string'
+                describe:
+                    'Short description for the migration (e.g., "add_order_fields")',
+                type: 'string',
             })
             .option('short', {
                 alias: 's',
                 type: 'boolean',
                 default: false,
-                description: 'Use short format: YYYYMMDD_NN instead of timestamp'
+                description:
+                    'Use short format: YYYYMMDD_NN instead of timestamp',
             })
             .option('with-meta', {
                 type: 'boolean',
                 default: false,
-                description: 'Create meta folder structure'
+                description: 'Create meta folder structure',
             })
             .option('interactive', {
                 alias: 'i',
                 type: 'boolean',
                 default: false,
-                description: 'Interactive mode with prompts'
+                description: 'Interactive mode with prompts',
             });
     },
     handler: async (argv) => {
@@ -48,8 +50,8 @@ module.exports = {
 
         try {
             let description = argv.description;
-            let withMeta = argv.withMeta;
-            let useShortFormat = argv.short;
+            const withMeta = argv.withMeta;
+            const useShortFormat = argv.short;
 
             // List existing migrations
             const existingMigrations = listMigrations(migrationsDir);
@@ -57,11 +59,15 @@ module.exports = {
 
             if (existingMigrations.length > 0) {
                 console.log(chalk.cyan('\nRecent migrations:'));
-                existingMigrations.slice(-5).forEach(m => {
+                existingMigrations.slice(-5).forEach((m) => {
                     console.log(chalk.gray(`  - ${m}`));
                 });
                 if (existingMigrations.length > 5) {
-                    console.log(chalk.gray(`  ... and ${existingMigrations.length - 5} more`));
+                    console.log(
+                        chalk.gray(
+                            `  ... and ${existingMigrations.length - 5} more`,
+                        ),
+                    );
                 }
                 console.log();
             }
@@ -71,7 +77,8 @@ module.exports = {
                     {
                         type: 'input',
                         name: 'description',
-                        message: 'Migration description (e.g., "add_order_status_field"):',
+                        message:
+                            'Migration description (e.g., "add_order_status_field"):',
                         filter: (input) => input.trim(),
                         transformer: (input) => {
                             // Show preview of the sanitized name
@@ -79,9 +86,14 @@ module.exports = {
                                 .toLowerCase()
                                 .replace(/\s+/g, '_')
                                 .replace(/[^a-z0-9_]/g, '');
-                            return input + (sanitized !== input ? chalk.gray(` → ${sanitized}`) : '');
-                        }
-                    }
+                            return (
+                                input +
+                                (sanitized !== input
+                                    ? chalk.gray(` → ${sanitized}`)
+                                    : '')
+                            );
+                        },
+                    },
                 ]);
 
                 description = answers.description || description;
@@ -95,7 +107,11 @@ module.exports = {
             // Check if migration already exists
             const migrationPath = path.join(migrationsDir, migrationName);
             if (existingMigrations.includes(migrationName)) {
-                console.error(chalk.red(`\nError: Migration "${migrationName}" already exists`));
+                console.error(
+                    chalk.red(
+                        `\nError: Migration "${migrationName}" already exists`,
+                    ),
+                );
                 process.exit(1);
             }
 
@@ -107,20 +123,35 @@ module.exports = {
             if (withMeta) {
                 const metaPath = path.join(migrationPath, 'meta');
                 ensureDir(metaPath);
-                console.log(chalk.green(`✓ Created meta folder`));
+                console.log(chalk.green('✓ Created meta folder'));
             }
 
             console.log(chalk.cyan(`\nMigration path: ${migrationPath}`));
             console.log(chalk.gray('\nNext steps:'));
-            console.log(chalk.gray('  - Add XML files to the migration folder'));
-            console.log(chalk.gray('  - Use "migration-helper custom-object" to add custom object definitions'));
-            console.log(chalk.gray('  - Use "migration-helper site-preference" to add site preferences'));
-            console.log(chalk.gray('  - Run "npm run migrate" to preview migrations'));
-            console.log(chalk.gray('  - Run "npm run migrate:apply" to apply migrations'));
-
+            console.log(
+                chalk.gray('  - Add XML files to the migration folder'),
+            );
+            console.log(
+                chalk.gray(
+                    '  - Use "migration-helper custom-object" to add custom object definitions',
+                ),
+            );
+            console.log(
+                chalk.gray(
+                    '  - Use "migration-helper site-preference" to add site preferences',
+                ),
+            );
+            console.log(
+                chalk.gray('  - Run "npm run migrate" to preview migrations'),
+            );
+            console.log(
+                chalk.gray(
+                    '  - Run "npm run migrate:apply" to apply migrations',
+                ),
+            );
         } catch (error) {
             console.error(chalk.red(`\nError: ${error.message}`));
             process.exit(1);
         }
-    }
+    },
 };

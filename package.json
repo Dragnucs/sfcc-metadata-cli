@@ -1,0 +1,32 @@
+{
+  "name": "sfcc-metadata-cli",
+  "version": "1.0.0",
+  "description": "CLI tool for creating SFCC B2C metadata migrations",
+  "main": "index.js",
+  "bin": {
+    "sfcc-metadata": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "keywords": [
+    "sfcc",
+    "b2c",
+    "migration",
+    "salesforce",
+    "metadata",
+    "cli"
+  ],
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "inquirer": "^8.2.6",
+    "yargs": "^17.7.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4"
+  }
+}

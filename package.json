@@ -8,6 +8,7 @@
     },
     "scripts": {
         "start": "node index.js",
+        "test": "node --test",
         "check": "biome check .",
         "check:write": "biome check --write ."
     },

@@ -1,6 +1,6 @@
 {
     "name": "sfcc-metadata-cli",
-    "version": "1.0.0",
+    "version": "0.0.2",
     "description": "CLI tool for creating SFCC B2C metadata migrations",
     "main": "index.js",
     "bin": {

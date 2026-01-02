@@ -16,7 +16,7 @@ const serviceCommand = require('./commands/service');
 const jobCommand = require('./commands/job');
 
 yargs(hideBin(process.argv))
-    .scriptName('migration-helper')
+    .scriptName('sfcc-metadata-cli')
     .usage('$0 <command> [options]')
     .command(createMigrationCommand)
     .command(customObjectCommand)

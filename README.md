@@ -9,6 +9,8 @@ A companion CLI tool to [b2c-tools](https://github.com/SalesforceCommerceCloud/b
 - **Add site preferences** with automatic group detection
 - **Add organization preferences** for instance-wide settings
 - **Extend system objects** with custom attributes
+- **Create service definitions** with credentials, profiles, and service configurations
+- **Create job definitions** with step type suggestions from cartridges and native SFCC steps
 
 ## Installation
 
@@ -20,7 +22,7 @@ npm install sfcc-metadata-cli --save-dev
 
 ```bash
 # Using npx
-npx sfcc-metadata <command>
+npx sfcc-metadata-cli <command>
 
 # Or add scripts to your package.json
 ```
@@ -32,11 +34,13 @@ Add these scripts to your project's `package.json`:
 ```json
 {
   "scripts": {
-    "migration:create": "sfcc-metadata create",
-    "migration:custom-object": "sfcc-metadata custom-object",
-    "migration:site-preference": "sfcc-metadata site-preference",
-    "migration:org-preference": "sfcc-metadata org-preference",
-    "migration:system-object": "sfcc-metadata system-object"
+    "migration:create": "sfcc-metadata-cli create",
+    "migration:custom-object": "sfcc-metadata-cli custom-object",
+    "migration:site-preference": "sfcc-metadata-cli site-preference",
+    "migration:org-preference": "sfcc-metadata-cli org-preference",
+    "migration:system-object": "sfcc-metadata-cli system-object",
+    "migration:service": "sfcc-metadata-cli service",
+    "migration:job": "sfcc-metadata-cli job"
   }
 }
 ```
@@ -49,6 +53,8 @@ npm run migration:custom-object
 npm run migration:site-preference
 npm run migration:org-preference
 npm run migration:system-object
+npm run migration:service
+npm run migration:job
 ```
 
 ### Commands
@@ -59,14 +65,14 @@ Creates a new migration folder with timestamp-based naming: `YYYYMMDD_HHMMSS_des
 
 ```bash
 # Interactive mode
-npx sfcc-metadata create
+npx sfcc-metadata-cli create
 
 # With description
-npx sfcc-metadata create "add order status field"
+npx sfcc-metadata-cli create "add order status field"
 # Creates: 20251231_143052_add_order_status_field
 
 # Short format (date + sequence)
-npx sfcc-metadata create --short "fix shipping"
+npx sfcc-metadata-cli create --short "fix shipping"
 # Creates: 20251231_01_fix_shipping
 ```
 
@@ -76,10 +82,10 @@ Creates a custom object type definition in the `meta/custom-objecttype-definitio
 
 ```bash
 # Interactive mode
-npx sfcc-metadata custom-object
+npx sfcc-metadata-cli custom-object
 
 # Example: Create a custom object for caching
-npx sfcc-metadata custom-object \
+npx sfcc-metadata-cli custom-object \
   --type-id CacheConfig \
   --display-name "Cache Configuration" \
   --key-id cacheKey \
@@ -92,10 +98,10 @@ Creates a site preference attribute in the `meta/system-objecttype-extensions.xm
 
 ```bash
 # Interactive mode
-npx sfcc-metadata site-preference
+npx sfcc-metadata-cli site-preference
 
 # Example: Add a boolean preference
-npx sfcc-metadata site-preference \
+npx sfcc-metadata-cli site-preference \
   --attribute-id enableFeatureX \
   --type boolean \
   --default-value false \
@@ -108,10 +114,10 @@ Creates an organization preference attribute (instance-wide settings) in the `me
 
 ```bash
 # Interactive mode
-npx sfcc-metadata org-preference
+npx sfcc-metadata-cli org-preference
 
 # Example: Add an organization-level preference
-npx sfcc-metadata org-preference \
+npx sfcc-metadata-cli org-preference \
   --attribute-id globalApiKey \
   --type string \
   --group "Global Settings"
@@ -123,15 +129,58 @@ Extends system objects (Order, Product, Customer, etc.) with custom attributes.
 
 ```bash
 # Interactive mode
-npx sfcc-metadata system-object
+npx sfcc-metadata-cli system-object
 
 # Example: Add a custom attribute to Order
-npx sfcc-metadata system-object \
+npx sfcc-metadata-cli system-object \
   --object-type Order \
   --attribute-id customField \
   --type string \
   --group Order_Custom
 ```
+
+#### Service Definition
+
+Creates service definitions including credentials, profiles, and services in the `services.xml` file.
+
+```bash
+# Interactive mode
+npx migration-helper service
+
+# Example: Create an HTTP service
+npx sfcc-metadata-cli service \
+  --service-id MyAPI \
+  --url "https://api.example.com" \
+  --service-type HTTP \
+  --timeout 30000
+
+# Example: Create an FTP service with authentication
+npx sfcc-metadata-cli service \
+  --service-id MyFTP \
+  --url "ftp://files.example.com" \
+  --service-type FTP \
+  --user-id ftpuser
+```
+
+#### Job Definition
+
+Creates job definitions in the `jobs.xml` file with support for native SFCC steps and custom step types discovered from cartridges.
+
+```bash
+# Interactive mode (recommended - includes step type suggestions)
+npx sfcc-metadata-cli job
+
+# With cartridges directory for custom step discovery
+npx sfcc-metadata-cli job --cartridges-dir ./cartridges
+
+# Example: Create a job with specific options
+npx sfcc-metadata-cli job \
+  --job-id MyDailyJob \
+  --description "Daily cleanup job" \
+  --site-id RefArch
+```
+
+The job command automatically discovers custom step types from `steptypes.json` files in your cartridges and provides 69+ native SFCC step types for selection.
 
 ### Common Options
 
@@ -140,6 +189,19 @@ npx sfcc-metadata system-object \
 | `--migrations-dir` | `-m`  | Path to migrations directory (default: `./migrations`) |
 | `--interactive`    | `-i`  | Enable/disable interactive mode                        |
 | `--help`           | `-h`  | Show help                                              |
+| `--version`        | `-v`  | Show version number                                    |
+
+### Command Aliases
+
+| Command           | Aliases                  |
+| ----------------- | ------------------------ |
+| `create`          | `new`, `init`            |
+| `custom-object`   | `co`, `customobject`     |
+| `site-preference` | `sp`, `sitepref`, `preference` |
+| `org-preference`  | `op`, `orgpref`, `org-pref` |
+| `system-object`   | `so`, `sysobj`, `extend` |
+| `service`         | `svc`, `srv`             |
+| `job`             | `j`                      |
 
 ## Migration Naming Convention
 
@@ -187,67 +249,25 @@ Old migrations using `YY.MM.N` format are still supported and will sort before n
 
 ```bash
 # 1. Create the migration folder
-node tools/migration-helper/index.js create
+npx sfcc-metadata-cli create
 
 # 2. Add a custom object
-node tools/migration-helper/index.js custom-object
+npx sfcc-metadata-cli custom-object
 
 # 3. Add a site preference
-node tools/migration-helper/index.js site-preference
+npx sfcc-metadata-cli site-preference
 
-# 4. Preview the migration
+# 4. Add a service definition
+npx sfcc-metadata-cli service
+
+# 5. Add a job definition
+npx sfcc-metadata-cli job
+
+# 6. Preview the migration
 npm run migrate
 
-# 5. Apply the migration
+# 7. Apply the migration
 npm run migrate:apply
-```
-
-### Generated XML Examples
-
-#### Custom Object
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<metadata xmlns="http://www.demandware.com/xml/impex/metadata/2006-10-31">
-    <custom-type type-id="MyCustomObject">
-        <display-name xml:lang="x-default">My Custom Object</display-name>
-        <staging-mode>source-to-target</staging-mode>
-        <storage-scope>site</storage-scope>
-        <key-definition attribute-id="key">
-            <type>string</type>
-            <min-length>0</min-length>
-        </key-definition>
-        <attribute-definitions>
-            <!-- attributes -->
-        </attribute-definitions>
-        <group-definitions>
-            <!-- groups -->
-        </group-definitions>
-    </custom-type>
-</metadata>
-```
-
-#### Site Preference
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<metadata xmlns="http://www.demandware.com/xml/impex/metadata/2006-10-31">
-    <type-extension type-id="SitePreferences">
-        <custom-attribute-definitions>
-            <attribute-definition attribute-id="myPreference">
-                <display-name xml:lang="x-default">My Preference</display-name>
-                <type>boolean</type>
-                <mandatory-flag>false</mandatory-flag>
-                <externally-managed-flag>false</externally-managed-flag>
-                <default-value>false</default-value>
-            </attribute-definition>
-        </custom-attribute-definitions>
-        <group-definitions>
-            <attribute-group group-id="Custom Configs">
-                <!-- existing attributes -->
-                <attribute attribute-id="myPreference"/>
-            </attribute-group>
-        </group-definitions>
-    </type-extension>
-</metadata>
 ```
 
 ## Integration with b2c-tools

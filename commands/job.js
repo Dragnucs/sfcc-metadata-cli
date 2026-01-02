@@ -18,6 +18,10 @@ const {
     generateJobStep,
     wrapInJobs,
 } = require('../lib/templates');
+const {
+    collectAllStepTypes,
+    formatStepTypesForChoices,
+} = require('../lib/steptypes');
 
 const FLOW_TYPES = [
     { name: 'Simple flow (single site context)', value: 'flow' },
@@ -74,6 +78,13 @@ module.exports = {
                 type: 'string',
                 description: 'Site ID for context',
             })
+            .option('cartridges-dir', {
+                alias: 'c',
+                type: 'string',
+                description:
+                    'Path to cartridges directory for custom step type discovery',
+                default: '.',
+            })
             .option('interactive', {
                 alias: 'i',
                 type: 'boolean',
@@ -83,6 +94,19 @@ module.exports = {
     },
     handler: async (argv) => {
         const migrationsDir = path.resolve(argv.migrationsDir);
+        const cartridgesDir = path.resolve(argv.cartridgesDir);
+
+        // Collect all available step types
+        const stepTypes = collectAllStepTypes(cartridgesDir);
+        const stepTypeChoices = formatStepTypesForChoices(stepTypes.all);
+
+        if (stepTypes.custom.length > 0) {
+            console.log(
+                chalk.gray(
+                    `\nFound ${stepTypes.custom.length} custom step type(s) from cartridges`,
+                ),
+            );
+        }
 
         try {
             const existingMigrations = listMigrations(migrationsDir);
@@ -231,7 +255,7 @@ module.exports = {
                         continue;
                     }
 
-                    const step = await promptForStep();
+                    const step = await promptForStep(stepTypeChoices);
                     config.steps.push(step);
                     console.log(chalk.green(`  ✓ Added step: ${step.stepId}`));
                 }
@@ -380,9 +404,10 @@ module.exports = {
 
 /**
  * Prompts for step configuration
+ * @param {Object[]} stepTypeChoices - Array of step type choices for selection
  * @returns {Promise<Object>} Step configuration
  */
-async function promptForStep() {
+async function promptForStep(stepTypeChoices) {
     const step = await inquirer.prompt([
         {
             type: 'input',
@@ -391,10 +416,12 @@ async function promptForStep() {
             validate: (input) => (input ? true : 'Step ID is required'),
         },
         {
-            type: 'input',
+            type: 'list',
             name: 'stepType',
-            message: '  Step type (e.g., custom.MyStep):',
-            validate: (input) => (input ? true : 'Step type is required'),
+            message: '  Step type:',
+            choices: stepTypeChoices,
+            loop: false,
+            pageSize: 15,
         },
         {
             type: 'input',
@@ -414,6 +441,19 @@ async function promptForStep() {
             default: false,
         },
     ]);
+
+    // Handle custom step type input
+    if (step.stepType === '__custom__') {
+        const customType = await inquirer.prompt([
+            {
+                type: 'input',
+                name: 'stepType',
+                message: '  Enter custom step type:',
+                validate: (input) => (input ? true : 'Step type is required'),
+            },
+        ]);
+        step.stepType = customType.stepType;
+    }
 
     if (step.hasParameters) {
         step.parameters = [];

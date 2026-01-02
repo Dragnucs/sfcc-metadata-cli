@@ -393,7 +393,7 @@ module.exports = {
 
                 if (action === 'merge') {
                     const existingXml = fs.readFileSync(filePath, 'utf8');
-                    const mergedXml = mergeSystemObjectExtension(existingXml, {
+                    const result = mergeSystemObjectExtension(existingXml, {
                         objectTypeId: 'SitePreferences',
                         attributeId: config.attributeId,
                         displayName: config.displayName,

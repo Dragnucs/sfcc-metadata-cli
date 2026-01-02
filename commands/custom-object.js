@@ -285,14 +285,20 @@ module.exports = {
 
             // Check if file exists
             if (fs.existsSync(filePath)) {
-                const { overwrite } = await inquirer.prompt([
-                    {
-                        type: 'confirm',
-                        name: 'overwrite',
-                        message: `${chalk.yellow('custom-objecttype-definitions.xml already exists.')} Overwrite?`,
-                        default: false,
-                    },
-                ]);
+                // In non-interactive mode, auto-overwrite
+                let overwrite = true;
+
+                if (argv.interactive) {
+                    const response = await inquirer.prompt([
+                        {
+                            type: 'confirm',
+                            name: 'overwrite',
+                            message: `${chalk.yellow('custom-objecttype-definitions.xml already exists.')} Overwrite?`,
+                            default: false,
+                        },
+                    ]);
+                    overwrite = response.overwrite;
+                }
 
                 if (!overwrite) {
                     console.log(chalk.yellow('\nOperation cancelled.'));

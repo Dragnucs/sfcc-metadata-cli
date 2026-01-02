@@ -13,6 +13,7 @@ const sitePreferenceCommand = require('./commands/site-preference');
 const orgPreferenceCommand = require('./commands/org-preference');
 const systemObjectCommand = require('./commands/system-object');
 const serviceCommand = require('./commands/service');
+const jobCommand = require('./commands/job');
 
 yargs(hideBin(process.argv))
     .scriptName('migration-helper')
@@ -23,6 +24,7 @@ yargs(hideBin(process.argv))
     .command(orgPreferenceCommand)
     .command(systemObjectCommand)
     .command(serviceCommand)
+    .command(jobCommand)
     .demandCommand(1, 'You must specify a command')
     .option('migrations-dir', {
         alias: 'm',

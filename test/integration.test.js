@@ -526,24 +526,25 @@ describe('Integration Tests', () => {
         it('should create separate migrations with different attributes', () => {
             // Create first migration with first preference
             runCLI('create migration_one --interactive false');
-            const migration1 = getLatestMigration();
+            const dirs1 = fs.readdirSync(TEST_MIGRATIONS_DIR).sort();
+            const migration1 = dirs1.find((d) => d.includes('migration_one'));
             runCLI(
                 `site-preference --attribute-id pref1 --type boolean --group "Test Group" --interactive false --migration ${migration1}`,
             );
 
             // Create second migration with second preference
             runCLI('create migration_two --interactive false');
-            const migration2 = getLatestMigration();
+            const dirs2 = fs.readdirSync(TEST_MIGRATIONS_DIR).sort();
+            const migration2 = dirs2.find((d) => d.includes('migration_two'));
             runCLI(
                 `site-preference --attribute-id pref2 --type string --group "Test Group" --interactive false --migration ${migration2}`,
             );
 
             // Check each migration has its attribute
-            const dirs = fs.readdirSync(TEST_MIGRATIONS_DIR).sort();
             const xml1 = fs.readFileSync(
                 path.join(
                     TEST_MIGRATIONS_DIR,
-                    dirs.find((d) => d.includes('migration_one')),
+                    migration1,
                     'meta/system-objecttype-extensions.xml',
                 ),
                 'utf-8',
@@ -551,7 +552,7 @@ describe('Integration Tests', () => {
             const xml2 = fs.readFileSync(
                 path.join(
                     TEST_MIGRATIONS_DIR,
-                    dirs.find((d) => d.includes('migration_two')),
+                    migration2,
                     'meta/system-objecttype-extensions.xml',
                 ),
                 'utf-8',

@@ -7,12 +7,9 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const { execSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
-const TEST_MIGRATIONS_DIR = fs.mkdtempSync(
-    path.join(os.tmpdir(), 'sfcc-cli-test-'),
-);
+const TEST_MIGRATIONS_DIR = path.join(__dirname, 'test-migrations');
 const CLI_PATH = path.join(__dirname, '..', 'index.js');
 
 /**

@@ -3,8 +3,6 @@ name: Check
 on:
   push:
   pull_request:
-  release:
-    types: [published]
 
 permissions:
     id-token: write

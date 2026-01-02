@@ -7,7 +7,7 @@
         "url": "https://github.com/Touhami-viseo/sfcc-metadata-cli"
     },
     "bin": {
-        "sfcc-metadata": "./index.js"
+        "sfcc-metadata-cli": "./index.js"
     },
     "scripts": {
         "start": "node index.js",

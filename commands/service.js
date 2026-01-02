@@ -295,21 +295,27 @@ module.exports = {
 
             // Check if file exists
             if (fs.existsSync(filePath)) {
-                const { action } = await inquirer.prompt([
-                    {
-                        type: 'list',
-                        name: 'action',
-                        message: `${chalk.yellow('services.xml already exists.')} What would you like to do?`,
-                        choices: [
-                            {
-                                name: 'Append to existing file',
-                                value: 'append',
-                            },
-                            { name: 'Overwrite file', value: 'overwrite' },
-                            { name: 'Cancel', value: 'cancel' },
-                        ],
-                    },
-                ]);
+                // In non-interactive mode, auto-append
+                let action = 'append';
+
+                if (argv.interactive) {
+                    const response = await inquirer.prompt([
+                        {
+                            type: 'list',
+                            name: 'action',
+                            message: `${chalk.yellow('services.xml already exists.')} What would you like to do?`,
+                            choices: [
+                                {
+                                    name: 'Append to existing file',
+                                    value: 'append',
+                                },
+                                { name: 'Overwrite file', value: 'overwrite' },
+                                { name: 'Cancel', value: 'cancel' },
+                            ],
+                        },
+                    ]);
+                    action = response.action;
+                }
 
                 if (action === 'cancel') {
                     console.log(chalk.yellow('\nOperation cancelled.'));

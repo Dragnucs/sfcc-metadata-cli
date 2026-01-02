@@ -403,32 +403,38 @@ module.exports = {
 
             // Check if file exists
             if (fs.existsSync(filePath)) {
-                console.log(
-                    chalk.yellow(
-                        `\nNote: ${chalk.bold('system-objecttype-extensions.xml')} already exists.`,
-                    ),
-                );
+                // In non-interactive mode, auto-merge
+                let action = 'merge';
 
-                const { action } = await inquirer.prompt([
-                    {
-                        type: 'list',
-                        name: 'action',
-                        message: 'What would you like to do?',
-                        choices: [
-                            {
-                                name: 'Merge into existing file',
-                                value: 'merge',
-                            },
-                            {
-                                name: 'Show generated XML (copy manually)',
-                                value: 'show',
-                            },
-                            { name: 'Overwrite file', value: 'overwrite' },
-                            { name: 'Cancel', value: 'cancel' },
-                        ],
-                        default: 'merge',
-                    },
-                ]);
+                if (argv.interactive) {
+                    console.log(
+                        chalk.yellow(
+                            `\nNote: ${chalk.bold('system-objecttype-extensions.xml')} already exists.`,
+                        ),
+                    );
+
+                    const response = await inquirer.prompt([
+                        {
+                            type: 'list',
+                            name: 'action',
+                            message: 'What would you like to do?',
+                            choices: [
+                                {
+                                    name: 'Merge into existing file',
+                                    value: 'merge',
+                                },
+                                {
+                                    name: 'Show generated XML (copy manually)',
+                                    value: 'show',
+                                },
+                                { name: 'Overwrite file', value: 'overwrite' },
+                                { name: 'Cancel', value: 'cancel' },
+                            ],
+                            default: 'merge',
+                        },
+                    ]);
+                    action = response.action;
+                }
 
                 if (action === 'cancel') {
                     console.log(chalk.yellow('\nOperation cancelled.'));

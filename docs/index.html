@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sfcc-metadata-cli - SFCC B2C Migration CLI Tool</title>
+    <meta name="description" content="A CLI tool for creating SFCC B2C metadata migrations. Generate custom objects, site preferences, system object extensions, services, and jobs.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>sfcc-metadata-cli</h1>
+            <p class="tagline">A CLI tool for creating SFCC B2C metadata migrations</p>
+            <div class="badges">
+                <a href="https://www.npmjs.com/package/sfcc-metadata-cli"><img src="https://img.shields.io/npm/v/sfcc-metadata-cli.svg" alt="npm version"></a>
+                <a href="https://github.com/Touhami-viseo/sfcc-metadata-cli/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/sfcc-metadata-cli.svg" alt="license"></a>
+                <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/sfcc-metadata-cli.svg" alt="node version"></a>
+            </div>
+            <div class="cta-buttons">
+                <a href="#installation" class="btn btn-primary">Get Started</a>
+                <a href="https://github.com/Touhami-viseo/sfcc-metadata-cli" class="btn btn-secondary">View on GitHub</a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar">
+        <div class="container">
+            <ul>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#installation">Installation</a></li>
+                <li><a href="#commands">Commands</a></li>
+                <li><a href="#examples">Examples</a></li>
+                <li><a href="#attribute-types">Attribute Types</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section id="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📁</div>
+                    <h3>Create Migrations</h3>
+                    <p>Timestamp-based naming for unique, sortable migration folders</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Custom Objects</h3>
+                    <p>Generate custom object definitions with interactive prompts</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>Site Preferences</h3>
+                    <p>Add site preferences with automatic group detection</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏢</div>
+                    <h3>Org Preferences</h3>
+                    <p>Organization preferences for instance-wide settings</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <h3>System Objects</h3>
+                    <p>Extend system objects with custom attributes</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Services</h3>
+                    <p>Create service definitions with credentials and profiles</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏱️</div>
+                    <h3>Jobs</h3>
+                    <p>Create job definitions with step type suggestions</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <h3>b2c-tools Integration</h3>
+                    <p>Seamless integration with <a href="https://github.com/SalesforceCommerceCloud/b2c-tools">b2c-tools</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="installation">
+            <h2>Installation</h2>
+            <pre><code>npm install sfcc-metadata-cli --save-dev</code></pre>
+
+            <h3>Recommended: Add to package.json</h3>
+            <pre><code>{
+  "scripts": {
+    "migration:create": "sfcc-metadata-cli create",
+    "migration:custom-object": "sfcc-metadata-cli custom-object",
+    "migration:site-preference": "sfcc-metadata-cli site-preference",
+    "migration:org-preference": "sfcc-metadata-cli org-preference",
+    "migration:system-object": "sfcc-metadata-cli system-object",
+    "migration:service": "sfcc-metadata-cli service",
+    "migration:job": "sfcc-metadata-cli job"
+  }
+}</code></pre>
+        </section>
+
+        <section id="commands">
+            <h2>Commands</h2>
+
+            <article class="command-section">
+                <h3>create</h3>
+                <p>Creates a new migration folder with timestamp-based naming.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli create
+
+# With description
+npx sfcc-metadata-cli create "add order status field"
+# Creates: 20251231_143052_add_order_status_field
+
+# Short format (date + sequence)
+npx sfcc-metadata-cli create --short "fix shipping"
+# Creates: 20251231_01_fix_shipping</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>new</code>, <code>init</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>custom-object</h3>
+                <p>Creates a custom object type definition in <code>meta/custom-objecttype-definitions.xml</code>.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli custom-object
+
+# With options
+npx sfcc-metadata-cli custom-object \
+  --type-id CacheConfig \
+  --display-name "Cache Configuration" \
+  --key-id cacheKey \
+  --storage-scope site</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>co</code>, <code>customobject</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>site-preference</h3>
+                <p>Creates a site preference attribute in <code>meta/system-objecttype-extensions.xml</code>.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli site-preference
+
+# With options
+npx sfcc-metadata-cli site-preference \
+  --attribute-id enableFeatureX \
+  --type boolean \
+  --default-value false \
+  --group "Custom Configs"</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>sp</code>, <code>sitepref</code>, <code>preference</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>org-preference</h3>
+                <p>Creates an organization preference attribute for instance-wide settings.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli org-preference
+
+# With options
+npx sfcc-metadata-cli org-preference \
+  --attribute-id globalApiKey \
+  --type string \
+  --group "Global Settings"</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>op</code>, <code>orgpref</code>, <code>org-pref</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>system-object</h3>
+                <p>Extends system objects (Order, Product, Customer, etc.) with custom attributes.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli system-object
+
+# With options
+npx sfcc-metadata-cli system-object \
+  --object-type Order \
+  --attribute-id customField \
+  --type string \
+  --group Order_Custom</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>so</code>, <code>sysobj</code>, <code>extend</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>service</h3>
+                <p>Creates service definitions including credentials, profiles, and services in <code>services.xml</code>.</p>
+                <pre><code># Interactive mode
+npx sfcc-metadata-cli service
+
+# HTTP service
+npx sfcc-metadata-cli service \
+  --service-id MyAPI \
+  --url "https://api.example.com" \
+  --service-type HTTP \
+  --timeout 30000
+
+# FTP service with authentication
+npx sfcc-metadata-cli service \
+  --service-id MyFTP \
+  --url "ftp://files.example.com" \
+  --service-type FTP \
+  --user-id ftpuser</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>svc</code>, <code>srv</code></p>
+            </article>
+
+            <article class="command-section">
+                <h3>job</h3>
+                <p>Creates job definitions in <code>jobs.xml</code> with support for native SFCC steps and custom step types.</p>
+                <pre><code># Interactive mode (includes step type suggestions)
+npx sfcc-metadata-cli job
+
+# With cartridges directory for custom step discovery
+npx sfcc-metadata-cli job --cartridges-dir ./cartridges
+
+# With specific options
+npx sfcc-metadata-cli job \
+  --job-id MyDailyJob \
+  --description "Daily cleanup job" \
+  --site-id RefArch</code></pre>
+                <p class="aliases"><strong>Aliases:</strong> <code>j</code></p>
+            </article>
+
+            <h3>Common Options</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Option</th>
+                        <th>Alias</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>--migrations-dir</code></td>
+                        <td><code>-m</code></td>
+                        <td>Path to migrations directory (default: <code>./migrations</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><code>--interactive</code></td>
+                        <td><code>-i</code></td>
+                        <td>Enable/disable interactive mode</td>
+                    </tr>
+                    <tr>
+                        <td><code>--help</code></td>
+                        <td><code>-h</code></td>
+                        <td>Show help</td>
+                    </tr>
+                    <tr>
+                        <td><code>--version</code></td>
+                        <td><code>-v</code></td>
+                        <td>Show version number</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="examples">
+            <h2>Complete Migration Workflow</h2>
+            <div class="workflow">
+                <div class="workflow-step">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <h4>Create the migration folder</h4>
+                        <pre><code>npx sfcc-metadata-cli create</code></pre>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <h4>Add a custom object</h4>
+                        <pre><code>npx sfcc-metadata-cli custom-object</code></pre>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <h4>Add a site preference</h4>
+                        <pre><code>npx sfcc-metadata-cli site-preference</code></pre>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-number">4</span>
+                    <div class="step-content">
+                        <h4>Add a service definition</h4>
+                        <pre><code>npx sfcc-metadata-cli service</code></pre>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-number">5</span>
+                    <div class="step-content">
+                        <h4>Add a job definition</h4>
+                        <pre><code>npx sfcc-metadata-cli job</code></pre>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <span class="step-number">6</span>
+                    <div class="step-content">
+                        <h4>Apply with b2c-tools</h4>
+                        <pre><code>node build/b2c-tools.js import migrate</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="attribute-types">
+            <h2>Supported Attribute Types</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>string</code></td><td>Single-line text</td></tr>
+                    <tr><td><code>text</code></td><td>Multi-line text</td></tr>
+                    <tr><td><code>html</code></td><td>HTML content</td></tr>
+                    <tr><td><code>int</code></td><td>Integer number</td></tr>
+                    <tr><td><code>double</code></td><td>Decimal number</td></tr>
+                    <tr><td><code>boolean</code></td><td>True/False</td></tr>
+                    <tr><td><code>date</code></td><td>Date only</td></tr>
+                    <tr><td><code>datetime</code></td><td>Date and time</td></tr>
+                    <tr><td><code>enum-of-string</code></td><td>Single/multi-select dropdown</td></tr>
+                    <tr><td><code>enum-of-int</code></td><td>Integer enumeration</td></tr>
+                    <tr><td><code>set-of-string</code></td><td>Set of strings</td></tr>
+                    <tr><td><code>image</code></td><td>Image reference</td></tr>
+                    <tr><td><code>password</code></td><td>Encrypted password</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="migration-naming">
+            <h2>Migration Naming Convention</h2>
+            <h3>New Format (Recommended)</h3>
+            <p>Migrations use <strong>timestamp-based naming</strong> for guaranteed uniqueness and natural sorting:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Format</th>
+                        <th>Example</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>YYYYMMDD_HHMMSS</code></td>
+                        <td><code>20251231_143052</code></td>
+                        <td>Full timestamp</td>
+                    </tr>
+                    <tr>
+                        <td><code>YYYYMMDD_HHMMSS_desc</code></td>
+                        <td><code>20251231_143052_add_order_fields</code></td>
+                        <td>With description</td>
+                    </tr>
+                    <tr>
+                        <td><code>YYYYMMDD_NN_desc</code></td>
+                        <td><code>20251231_01_fix_shipping</code></td>
+                        <td>Short format (--short flag)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="benefits">
+                <h4>Benefits:</h4>
+                <ul>
+                    <li>✅ No conflicts - timestamp ensures uniqueness</li>
+                    <li>✅ Self-documenting - description in the name</li>
+                    <li>✅ Natural sorting - alphabetical order = chronological order</li>
+                    <li>✅ Unlimited migrations per day</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>
+                <a href="https://github.com/Touhami-viseo/sfcc-metadata-cli">GitHub</a> ·
+                <a href="https://www.npmjs.com/package/sfcc-metadata-cli">npm</a> ·
+                <a href="https://github.com/Touhami-viseo/sfcc-metadata-cli/blob/main/LICENSE">AGPL-3.0-or-later</a>
+            </p>
+            <p class="copyright">Built with ❤️ for the SFCC community</p>
+        </div>
+    </footer>
+</body>
+</html>

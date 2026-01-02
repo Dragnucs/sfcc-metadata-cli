@@ -7,6 +7,7 @@ A companion CLI tool to [b2c-tools](https://github.com/SalesforceCommerceCloud/b
 - **Create migrations** with timestamp-based naming for unique, sortable names
 - **Generate custom object definitions** with interactive prompts
 - **Add site preferences** with automatic group detection
+- **Add organization preferences** for instance-wide settings
 - **Extend system objects** with custom attributes
 
 ## Installation
@@ -34,6 +35,7 @@ Add these scripts to your project's `package.json`:
     "migration:create": "sfcc-metadata create",
     "migration:custom-object": "sfcc-metadata custom-object",
     "migration:site-preference": "sfcc-metadata site-preference",
+    "migration:org-preference": "sfcc-metadata org-preference",
     "migration:system-object": "sfcc-metadata system-object"
   }
 }
@@ -45,6 +47,7 @@ Then run:
 npm run migration:create
 npm run migration:custom-object
 npm run migration:site-preference
+npm run migration:org-preference
 npm run migration:system-object
 ```
 
@@ -97,6 +100,21 @@ npx sfcc-metadata site-preference \
   --type boolean \
   --default-value false \
   --group "Custom Configs"
+```
+
+#### Organization Preference
+
+Creates an organization preference attribute (instance-wide settings) in the `meta/system-objecttype-extensions.xml` file.
+
+```bash
+# Interactive mode
+npx sfcc-metadata org-preference
+
+# Example: Add an organization-level preference
+npx sfcc-metadata org-preference \
+  --attribute-id globalApiKey \
+  --type string \
+  --group "Global Settings"
 ```
 
 #### System Object Extension

@@ -10,6 +10,7 @@ const { hideBin } = require('yargs/helpers');
 const createMigrationCommand = require('./commands/create-migration');
 const customObjectCommand = require('./commands/custom-object');
 const sitePreferenceCommand = require('./commands/site-preference');
+const orgPreferenceCommand = require('./commands/org-preference');
 const systemObjectCommand = require('./commands/system-object');
 
 yargs(hideBin(process.argv))
@@ -18,6 +19,7 @@ yargs(hideBin(process.argv))
     .command(createMigrationCommand)
     .command(customObjectCommand)
     .command(sitePreferenceCommand)
+    .command(orgPreferenceCommand)
     .command(systemObjectCommand)
     .demandCommand(1, 'You must specify a command')
     .option('migrations-dir', {

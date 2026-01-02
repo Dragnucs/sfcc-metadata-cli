@@ -27,7 +27,6 @@ yargs(hideBin(process.argv))
     .command(jobCommand)
     .demandCommand(1, 'You must specify a command')
     .option('migrations-dir', {
-        alias: 'm',
         type: 'string',
         description: 'Path to migrations directory',
         default: './migrations',

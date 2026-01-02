@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     container: node:24-slim
     needs: [check, test, audit]
-    if: github.event_name == 'release'
+    if: startsWith(github.ref, 'refs/tags/')
 
     steps:
       - name: Checkout code

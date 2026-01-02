@@ -244,6 +244,29 @@ node build/b2c-tools.js import migrate --dry-run
 node build/b2c-tools.js import migrate
 ```
 
+## Release Process (for maintainers)
+
+To publish a new version, use `npm version` which automatically:
+1. Updates `package.json` version
+2. Creates a git commit
+3. Creates a git tag
+
+```bash
+# Patch release (1.0.0 -> 1.0.1)
+npm version patch
+
+# Minor release (1.0.0 -> 1.1.0)
+npm version minor
+
+# Major release (1.0.0 -> 2.0.0)
+npm version major
+
+# Then push with tags
+git push && git push --tags
+```
+
+The CI will automatically publish to npm when the tag is pushed.
+
 ## License
 
 AGPL-3.0-or-later

@@ -18,14 +18,7 @@
         "check": "biome check .",
         "check:write": "biome check --write ."
     },
-    "keywords": [
-        "sfcc",
-        "b2c",
-        "migration",
-        "salesforce",
-        "metadata",
-        "cli"
-    ],
+    "keywords": ["sfcc", "b2c", "migration", "salesforce", "metadata", "cli"],
     "author": "Touhami MAHDI",
     "license": "AGPL-3.0-or-later",
     "dependencies": {

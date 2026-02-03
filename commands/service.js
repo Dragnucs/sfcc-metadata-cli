@@ -12,6 +12,7 @@ const {
     getLatestMigration,
     ensureDir,
     writeFile,
+    resolveMigrationName,
 } = require('../lib/utils');
 const {
     generateServiceCredential,
@@ -110,8 +111,9 @@ module.exports = {
                 cbMillis: 0,
             };
 
-            let targetMigration =
-                argv.migration || getLatestMigration(migrationsDir);
+            let targetMigration = argv.migration
+                ? resolveMigrationName(migrationsDir, argv.migration)
+                : getLatestMigration(migrationsDir);
 
             if (argv.interactive) {
                 console.log(chalk.cyan('\n=== Service Definition ===\n'));

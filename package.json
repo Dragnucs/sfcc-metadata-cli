@@ -7,7 +7,7 @@
         "node": ">=18"
     },
     "repository": {
-        "url": "https://github.com/Touhami-viseo/sfcc-metadata-cli"
+        "url": "https://github.com/Dragnucs/sfcc-metadata-cli"
     },
     "bin": {
         "sfcc-metadata-cli": "./index.js"

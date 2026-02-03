@@ -12,6 +12,7 @@ const {
     getLatestMigration,
     ensureDir,
     writeFile,
+    resolveMigrationName,
 } = require('../lib/utils');
 const { generateSystemObjectExtension } = require('../lib/templates');
 const { mergeSystemObjectExtension } = require('../lib/merge');
@@ -148,8 +149,9 @@ module.exports = {
                 existingGroupAttributes: [],
             };
 
-            let targetMigration =
-                argv.migration || getLatestMigration(migrationsDir);
+            let targetMigration = argv.migration
+                ? resolveMigrationName(migrationsDir, argv.migration)
+                : getLatestMigration(migrationsDir);
 
             if (argv.interactive) {
                 console.log(chalk.cyan('\n=== System Object Extension ===\n'));
